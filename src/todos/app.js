@@ -31,13 +31,39 @@ export const app  = (elementId) => {
 // Referencias  html 
 
     const newDescriptionInput = document.querySelector(elementIds.newTodoInput);
+    const todoListUL = document.querySelector(elementIds.todoList);
+    const borrar = document.querySelector(elementIds.todoList);
 
 
 // listeners - evento 
 
      newDescriptionInput.addEventListener('keyup',(event) => {
-        if (event.keyCode !== 13) return;
+        if (event.key !== 'Enter') return; 
+
+        if (event.target.value.trim().length === 0 ) return;
+
+        todoStore.addTodo ( event.target.value ); 
+        event.target.value = ''; 
+        displayTodos();
+
      })
+
+     todoListUL.addEventListener('click' , (event) => {
+        const element = event.target.closest('[data-id]');
+        todoStore.toggleTodo ( element.getAttribute('data-id') );
+        displayTodos();
+
+     });
+
+
+
+         todoListUL.addEventListener('click' , (event) => {
+            const isDestroyElemnt = event.target.className === 'destroy'
+            const element = event.target.closest('[data-id]');
+            if ( !element || !isDestroyElemnt ) return;
+
+         
+     });
 
 
 }
