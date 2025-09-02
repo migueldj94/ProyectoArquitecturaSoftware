@@ -73,7 +73,8 @@ const toggleTodo = ( todoId ) =>{
 }
 
 const deleteTodo = (todoId) =>{
-    state.todos = state.todos.filter ( todo => todo !== todoId )
+    state.todos = state.todos.filter ( todo => todo.id !== todoId )
+
     
 }
 

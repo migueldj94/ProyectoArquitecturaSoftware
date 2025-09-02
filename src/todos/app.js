@@ -32,7 +32,7 @@ export const app  = (elementId) => {
 
     const newDescriptionInput = document.querySelector(elementIds.newTodoInput);
     const todoListUL = document.querySelector(elementIds.todoList);
-    const borrar = document.querySelector(elementIds.todoList);
+    
 
 
 // listeners - evento 
@@ -48,22 +48,32 @@ export const app  = (elementId) => {
 
      })
 
-     todoListUL.addEventListener('click' , (event) => {
+         // EVENTO ÚNICO para manejar clicks en la lista
+    todoListUL.addEventListener('click', (event) => {
         const element = event.target.closest('[data-id]');
-        todoStore.toggleTodo ( element.getAttribute('data-id') );
+        
+        // Si no hay elemento con data-id, salir
+        if (!element) return;
+        
+        const todoId = element.getAttribute('data-id');
+        
+        // Verificar si es el botón de eliminar
+        const isDestroyButton = event.target.classList.contains('destroy') || 
+                               event.target.closest('.destroy');
+        
+        if (isDestroyButton) {
+            // Eliminar todo
+            console.log('Eliminando todo con ID:', todoId); // Debug
+            todoStore.deleteTodo(todoId);
+            displayTodos();
+            return; // Importante: evitar que se ejecute el toggle
+        }
+        
+        // Si no es el botón destroy, entonces es toggle
+        todoStore.toggleTodo(todoId);
         displayTodos();
-
-     });
-
-
-
-         todoListUL.addEventListener('click' , (event) => {
-            const isDestroyElemnt = event.target.className === 'destroy'
-            const element = event.target.closest('[data-id]');
-            if ( !element || !isDestroyElemnt ) return;
-
          
-     });
 
+   });
 
 }
