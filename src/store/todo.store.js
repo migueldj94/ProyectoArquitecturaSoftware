@@ -1,9 +1,10 @@
 import { todo } from '../todos/models/todo.js';
 
-const Filters = {
+export const Filters = {
     all: 'all',
     completed: 'completed',
-    pending: 'pending'
+    pending: 'pending',
+    
 }
 
 
@@ -22,7 +23,7 @@ const state = {
 }
 
 const initStore = () => {
-    console.log(state);
+    loadStore();
     console.log('inicializado');
 }
 
@@ -47,15 +48,28 @@ const getTodos = ( filter = Filters.all )=>{
 
 
 const loadStore = () => {
-    throw new Error(" No implementado ");
+    if (localStorage.getItem('state')){
+    const {todos = [], filter = Filters.all} = JSON.parse( localStorage.getItem( 'state' ) );
+    state.todos  = todos;
+    state.filter = filter;
+    }
 
     
+}
+
+
+const saveStateToLocalStorage = () =>{
+
+    localStorage.setItem('state', JSON.stringify(state) );
+
 }
 
 const addTodo = (description) =>{
     if (!description) throw new Error(' debes completar la descripcion. ');
 
     state.todos.push(new todo(description) );
+
+    saveStateToLocalStorage();
     
 
 }
@@ -69,22 +83,30 @@ const toggleTodo = ( todoId ) =>{
 
         return todo;
      } );
+
+     saveStateToLocalStorage();
     
 }
 
 const deleteTodo = (todoId) =>{
     state.todos = state.todos.filter ( todo => todo.id !== todoId )
 
+
+    saveStateToLocalStorage();
     
 }
 
 const deleteCompleted = () =>{
-   state.todos = state.todos.filter ( todo => todo.done )
+   state.todos = state.todos.filter ( todo => !todo.done )
+
+    saveStateToLocalStorage();
     
 }
 
 const setFilter = (newFilters = Filters.all) =>{
     state.filter = newFilters;
+
+     saveStateToLocalStorage();
 }
 
 const getCurrentFilter = () =>{

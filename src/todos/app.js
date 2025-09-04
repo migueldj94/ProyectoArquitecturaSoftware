@@ -1,10 +1,13 @@
 import html from "./app.html?raw";
-import todoStore from '../store/todo.store.js';
-import { renderTodos } from "./use-case/render-todos.js";
+import todoStore, { Filters } from '../store/todo.store.js';
+import { renderTodos, renderPending } from './use-case';
 
 const elementIds = {
+    clearCompleted : '.clear-completed', 
     todoList : '.todo-list',
     newTodoInput : '#new-todo-input',
+    todoFilters: '.filtro',
+    pendingCountlabel : '#pending-count',
 }
 /**
  * 
@@ -16,6 +19,12 @@ export const app  = (elementId) => {
     const displayTodos = () =>{
         const todos = todoStore.getTodos( todoStore.getCurrentFilter() );
         renderTodos( elementIds.todoList, todos );
+        updatePendingCount();
+    }
+
+    const updatePendingCount = ()=> {
+        renderPending(elementIds.pendingCountlabel);
+
     }
  
 (() =>{
@@ -29,9 +38,11 @@ export const app  = (elementId) => {
 })();
 
 // Referencias  html 
-
+    // clear-completed
     const newDescriptionInput = document.querySelector(elementIds.newTodoInput);
     const todoListUL = document.querySelector(elementIds.todoList);
+    const clearDeleteComplete = document.querySelector( elementIds.clearCompleted );
+    const filterUL = document.querySelectorAll ( elementIds.todoFilters );
     
 
 
@@ -75,5 +86,40 @@ export const app  = (elementId) => {
          
 
    });
+
+   clearDeleteComplete.addEventListener( 'click',() =>{
+
+            todoStore.deleteCompleted();
+            displayTodos();
+   });
+
+    filterUL.forEach( element => {
+        
+        element.addEventListener('click',(element) =>{
+            filterUL.forEach(el => el.classList.remove ('selected'))
+            element.target.classList.add('selected');
+
+            switch(element.target.text){
+                case  'Todos':
+                    todoStore.setFilter( Filters.all )
+                break;
+                
+                case  'Pendientes':
+                    todoStore.setFilter( Filters.pending )
+                break;
+
+                case  'Completados':
+                    todoStore.setFilter( Filters.completed )
+                break;
+
+
+            }
+
+            displayTodos();
+
+        })
+         
+    } )
+
 
 }
